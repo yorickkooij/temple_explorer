@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!181963792 &2655988077585873504
+Preset:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: TileWall
+  m_TargetType:
+    m_NativeTypeID: 114
+    m_ManagedTypePPtr: {fileID: 11500000, guid: 6d49f34faea8d1d4db2e6602c79bfba3,
+      type: 3}
+    m_ManagedTypeFallback: 
+  m_Properties:
+  - target: {fileID: 0}
+    propertyPath: m_Enabled
+    value: 1
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: m_EditorHideFlags
+    value: 0
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: m_EditorClassIdentifier
+    value: 
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: target
+    value: 
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: rowType
+    value: 
+    objectReference: {fileID: 11400000, guid: 6a71b87e8551916459f49e00a681d077, type: 2}
+  - target: {fileID: 0}
+    propertyPath: rowAlternate
+    value: 
+    objectReference: {fileID: 11400000, guid: bb0b589841d2901498c185285ac32240, type: 2}
+  - target: {fileID: 0}
+    propertyPath: between
+    value: 
+    objectReference: {fileID: 11400000, guid: d978dd36a4b26d245ad7f7a082f261a9, type: 2}
+  - target: {fileID: 0}
+    propertyPath: aboveRow
+    value: 
+    objectReference: {fileID: 11400000, guid: 899daa003a7994e448ce6fa9d35f6190, type: 2}
+  - target: {fileID: 0}
+    propertyPath: brickTypes.Array.size
+    value: 3
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: brickTypes.Array.data[0]
+    value: 
+    objectReference: {fileID: 11400000, guid: 7dd39d1001a34eb409bb2f778017db64, type: 2}
+  - target: {fileID: 0}
+    propertyPath: brickTypes.Array.data[1]
+    value: 
+    objectReference: {fileID: 11400000, guid: 7dd39d1001a34eb409bb2f778017db64, type: 2}
+  - target: {fileID: 0}
+    propertyPath: brickTypes.Array.data[2]
+    value: 
+    objectReference: {fileID: 11400000, guid: feadb1ac0dc1faa4b91a0dbbe7151a35, type: 2}
+  - target: {fileID: 0}
+    propertyPath: from.x
+    value: -7
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: from.y
+    value: -4
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: dimensions.x
+    value: 14
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: dimensions.y
+    value: 3
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: minBreakLength
+    value: 2
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: maxBreakLength
+    value: 5
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: topRowChance
+    value: 0.25
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: alternateChance
+    value: 0.25
+    objectReference: {fileID: 0}
+  - target: {fileID: 0}
+    propertyPath: row2BlockChance
+    value: 0.1
+    objectReference: {fileID: 0}
+  m_ExcludedProperties: []

@@ -1,0 +1,30 @@
+{
+    "files.exclude": {
+        "**/*.*.meta": true,
+        "**/*.cubemap": true,
+        "**/*.fbx": true,
+        "**/*.FBX": true,
+        "**/*.mat": true,
+        "**/*.meta": true,
+        "**/*.prefab": true,
+        "**/*.tga": true,
+        "**/*.unity": true,
+        "**/*.unityproj": true,
+        "**/Library": true,
+        "**/ProjectSettings": true,
+        "**/Temp": true
+    },
+    "indentRainbow.colors": [
+        "rgba(50, 50, 50, 0.1)",
+        "rgba(50, 50, 50, 0.3)",
+        "rgba(50, 50, 50, 0.7)",
+        "rgba(75, 75, 75, 0.35)",
+        "rgba(75, 75, 75, 0.55)",
+        "rgba(150, 150, 150, 0.3)",
+        "rgba(200, 200, 200, 0.3)",
+        "rgba(250, 250, 250, 0.3)",
+        "rgba(250, 250, 250, 0.5)",
+        "rgba(250, 250, 250, 0.7)",
+        "rgba(250, 250, 250, 0.9)"
+      ]
+}
