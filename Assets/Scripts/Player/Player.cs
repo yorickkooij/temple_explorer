@@ -11,18 +11,15 @@ public class Player : MonoBehaviour
     public float moveForce;
     public float jumpForce;
 
-    [HideInInspector]
-    public bool isOnSlope = false;
-    private bool canWalkOnSlope;
+    private bool isOnSlope = false;
+    private bool canWalkOnSlope = false;
     private float slopeDownAngle;
     private float slopeSideAngle;
-    private float lastSlopeAngle;
-    [SerializeField]
-    private float maxSlopeAngle;
+    
+    [SerializeField] private float maxSlopeAngle;
     private Vector2 slopeNormalPerp;
 
-    [HideInInspector]
-    public bool isSwinging = false;
+    [HideInInspector] public bool isSwinging = false;
     public Vector2 ropeHook;
     public float swingForce = 4f;
 
@@ -41,14 +38,10 @@ public class Player : MonoBehaviour
 
     public GameObject fallEffect;
 
-    [SerializeField]
-    private PhysicsMaterial2D noFriction;
-    [SerializeField]
-    private PhysicsMaterial2D fullFriction;
-
     // Start is called before the first frame update
     void Start() {
         rb = GetComponent<Rigidbody2D>();
+        rb.gravityScale = 0;
         sr = GetComponent<SpriteRenderer>();
         ar = GetComponent<Animator>();
         audioSource = GetComponent<AudioSource>();
@@ -61,6 +54,48 @@ public class Player : MonoBehaviour
         CheckIfGrounded();
         Move();
         Jump();
+        ApplyGravity();
+    }
+    void CheckIfGrounded() {
+        RaycastHit2D collider = Physics2D.Raycast(isGroundedChecker.position, Vector2.down, checkGroundRadius, groundLayer);
+        if (collider) {
+            if(!isGrounded && rb.velocity.y < -1f) Instantiate(fallEffect, isGroundedChecker.position, Quaternion.identity);
+            isGrounded = true;
+            SlopeCheck();
+        }
+        else {
+            if(isGrounded) lastTimeGrounded = Time.time;
+            isGrounded = false;
+        }
+    }
+    private void SlopeCheck() {
+        SlopeCheckHorizontal(isGroundedChecker.position);
+    }
+    private void SlopeCheckHorizontal(Vector2 checkPos) {
+        Debug.Log("check");  
+        RaycastHit2D slopeHitFront = Physics2D.Raycast(checkPos, transform.right, checkGroundRadius, groundLayer);
+        RaycastHit2D slopeHitBack = Physics2D.Raycast(checkPos, -transform.right, checkGroundRadius, groundLayer);
+        if (slopeHitFront) {
+            isOnSlope = true;
+            slopeSideAngle = Vector2.Angle(slopeHitFront.normal, Vector2.up);
+            SlopeCheckVertical(checkPos);
+        } else if (slopeHitBack) {
+            isOnSlope = true;
+            slopeSideAngle = Vector2.Angle(slopeHitBack.normal, Vector2.up);
+            SlopeCheckVertical(checkPos);
+        } else {
+            slopeSideAngle = 0.0f;
+            isOnSlope = false;
+        }
+    }
+    private void SlopeCheckVertical(Vector2 checkPos) {
+        Debug.Log("check 2");  
+        RaycastHit2D hit = Physics2D.Raycast(checkPos, Vector2.down, checkGroundRadius * 2, groundLayer);
+        if (hit) {
+            slopeNormalPerp = Vector2.Perpendicular(hit.normal).normalized;            
+            slopeDownAngle = Vector2.Angle(hit.normal, Vector2.up);;                
+        }
+        canWalkOnSlope = (slopeDownAngle <= maxSlopeAngle || slopeSideAngle <= maxSlopeAngle);
     }
 
     void Move() {
@@ -83,10 +118,13 @@ public class Player : MonoBehaviour
         }
         else {
             if (x != 0) moveWithSlopeCheck(x);
-            if ((isGrounded && x == 0) || Mathf.Sign(newvelocity)!=Mathf.Sign(x)) newvelocity *= .95f; // friction with ground
+            // Debug.Log("x: " + x + ", velocity: " + newvelocity);
+            if (isGrounded && !(isOnSlope && !canWalkOnSlope) // apply friction when standing on ground or walkable slope
+                && (x == 0 || Mathf.Sign(newvelocity)!=Mathf.Sign(x))) // only when directional input is 0 or in opposite direction of movement
+                    newvelocity *= .95f; // friction
         }
             
-        //rb.velocity = new Vector2(newvelocity, rb.velocity.y);
+        rb.velocity = new Vector2(newvelocity, rb.velocity.y);
         bool standstill = (newvelocity > -1 && newvelocity < 1);
         if (!isGrounded || standstill) {
             walkAudioSource.Pause();
@@ -103,20 +141,21 @@ public class Player : MonoBehaviour
         Vector2 direction = (isOnSlope && canWalkOnSlope) ?
             new Vector2(slopeNormalPerp.x * -horizontalInput, slopeNormalPerp.y * -horizontalInput)
             : (horizontalInput > 0 ? Vector2.right : Vector2.left);
-        Debug.Log(direction);
+        Debug.DrawRay(this.isGroundedChecker.position, direction, Color.blue);
         rb.AddForce(moveForce * direction, ForceMode2D.Force);
     }
+
     void Jump() {
         if (!isSwinging && Input.GetKeyDown(KeyCode.W)
         && (isGrounded || Time.time - lastTimeGrounded <= rememberGroundedFor)) {
             audioSource.pitch = 0.75f + 0.5f* Random.value;
             audioSource.Play();
             rb.velocity = new Vector2(rb.velocity.x, jumpForce/(1 + (rb.mass-1)/3));
+            lastTimeGrounded = int.MinValue;
         }
-        BetterJump();
     }
-
     void BetterJump() {
+        if(isGrounded || isOnSlope) return;
         if (rb.velocity.y < 0) {
             rb.velocity += Vector2.up * Physics2D.gravity * (fallMultiplier - 1) * Time.deltaTime;
         }
@@ -125,50 +164,19 @@ public class Player : MonoBehaviour
         }
     }
 
-    void CheckIfGrounded() {
-        Collider2D collider = Physics2D.OverlapCircle(isGroundedChecker.position, checkGroundRadius, groundLayer);
-        if (collider != null) {
-            if(!isGrounded && rb.velocity.y < -1f) Instantiate(fallEffect, isGroundedChecker.position, Quaternion.identity);
-            isGrounded = true;
+    private void ApplyGravity() {
+        //Debug.Log("grounded: " + isGrounded);
+        //Debug.Log("isOnSlope: " + isOnSlope);
+        //Debug.Log("canWalkOnSlope: " + canWalkOnSlope);
+        if(isGrounded == false || (isOnSlope && !canWalkOnSlope)) {
+            //normal gravity, active when not grounded.
+            rb.AddForce(Physics.gravity * rb.mass, ForceMode2D.Force);
+            Debug.DrawRay(this.isGroundedChecker.position, Physics.gravity * rb.mass, Color.red);
         }
         else {
-            if(isGrounded) lastTimeGrounded = Time.time;
-            isGrounded = false;
+            var gravityDirection = Vector2.Perpendicular(slopeNormalPerp).normalized;
+            rb.AddForce(gravityDirection * Physics.gravity.magnitude * rb.mass, ForceMode2D.Force);
+            Debug.DrawRay(this.isGroundedChecker.position, gravityDirection * Physics.gravity.magnitude * rb.mass, Color.green);
         }
-        if(isGrounded) { SlopeCheck(); }
-    }
-    private void SlopeCheck() {
-        SlopeCheckHorizontal(isGroundedChecker.position);
-        SlopeCheckVertical(isGroundedChecker.position);
-    }
-
-    private void SlopeCheckHorizontal(Vector2 checkPos) {
-        RaycastHit2D slopeHitFront = Physics2D.Raycast(checkPos, transform.right, checkGroundRadius, groundLayer);
-        RaycastHit2D slopeHitBack = Physics2D.Raycast(checkPos, -transform.right, checkGroundRadius, groundLayer);
-        if (slopeHitFront) {
-            isOnSlope = true;
-            slopeSideAngle = Vector2.Angle(slopeHitFront.normal, Vector2.up);
-        } else if (slopeHitBack) {
-            isOnSlope = true;
-            slopeSideAngle = Vector2.Angle(slopeHitBack.normal, Vector2.up);
-        } else {
-            slopeSideAngle = 0.0f;
-            isOnSlope = false;
-        }
-    }
-
-    private void SlopeCheckVertical(Vector2 checkPos) {      
-        RaycastHit2D hit = Physics2D.Raycast(checkPos, Vector2.down, checkGroundRadius, groundLayer);
-        if (hit) {
-            slopeNormalPerp = Vector2.Perpendicular(hit.normal).normalized;            
-            slopeDownAngle = Vector2.Angle(hit.normal, Vector2.up);
-            if(slopeDownAngle != lastSlopeAngle) isOnSlope = true;                      
-            lastSlopeAngle = slopeDownAngle;
-        }
-        if (slopeDownAngle > maxSlopeAngle || slopeSideAngle > maxSlopeAngle) canWalkOnSlope = false;
-        else canWalkOnSlope = true;
-
-        if (isOnSlope && canWalkOnSlope && Input.GetAxisRaw("Horizontal") == 0) rb.sharedMaterial = fullFriction;
-        else rb.sharedMaterial = noFriction;
     }
 }

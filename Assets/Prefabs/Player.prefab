@@ -25,7 +25,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3403027628652944233}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.55, z: 0}
+  m_LocalPosition: {x: 0, y: -0.475, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -140,6 +140,7 @@ GameObject:
   - component: {fileID: 3403027628732004462}
   - component: {fileID: 3403027628732004461}
   - component: {fileID: 3403027628732004456}
+  - component: {fileID: 120867481232653238}
   - component: {fileID: 3403027628732004458}
   - component: {fileID: 3403027628732004459}
   - component: {fileID: 3403027628732004453}
@@ -163,7 +164,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3403027628732004460}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -7.04, y: 0.01, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 0.75, y: 0.75, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -260,7 +261,7 @@ BoxCollider2D:
   m_IsTrigger: 0
   m_UsedByEffector: 0
   m_UsedByComposite: 1
-  m_Offset: {x: 0, y: -0.1}
+  m_Offset: {x: 0, y: -0.125}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -271,8 +272,39 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 0.35, y: 0.7}
+  m_Size: {x: 0.35, y: 0.75}
   m_EdgeRadius: 0
+--- !u!60 &120867481232653238
+PolygonCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3403027628732004460}
+  m_Enabled: 0
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_UsedByComposite: 1
+  m_Offset: {x: 0, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0.5, y: 0.5}
+    oldSize: {x: 1, y: 1}
+    newSize: {x: 1, y: 1}
+    adaptiveTilingThreshold: 0.5
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Points:
+    m_Paths:
+    - - {x: -0.175, y: -0.325}
+      - {x: -0.025, y: -0.5}
+      - {x: 0.025, y: -0.5}
+      - {x: 0.175, y: -0.325}
+      - {x: 0.175, y: 0.25}
+      - {x: -0.175, y: 0.25}
 --- !u!95 &3403027628732004458
 Animator:
   serializedVersion: 4
@@ -430,7 +462,7 @@ MonoBehaviour:
   ropeLayerMask:
     serializedVersion: 2
     m_Bits: 8
-  climbSpeed: 3
+  climbSpeed: 5
 --- !u!114 &3403027628732004454
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -474,15 +506,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   moveForce: 3.5
-  jumpForce: 9
-  isOnSlope: 0
-  maxSlopeAngle: 999
+  jumpForce: 7.5
+  maxSlopeAngle: 46
   isSwinging: 0
   ropeHook: {x: 0, y: 0}
-  swingForce: 4
+  swingForce: 4.5
   isGrounded: 0
   isGroundedChecker: {fileID: 3403027628652944234}
-  checkGroundRadius: 0.1
+  checkGroundRadius: 0.25
+  checkSlopeRadius: 0.25
   rememberGroundedFor: 0.2
   groundLayer:
     serializedVersion: 2
@@ -491,8 +523,6 @@ MonoBehaviour:
   lowJumpMultiplier: 3
   fallEffect: {fileID: 243078817261569363, guid: b23c78985a5c26f46a4a7d9c2dacab13,
     type: 3}
-  noFriction: {fileID: 6200000, guid: 1ad5e5e21c6dd1147824d41aa542c795, type: 2}
-  fullFriction: {fileID: 0}
 --- !u!82 &6510268456398622204
 AudioSource:
   m_ObjectHideFlags: 0

@@ -117,7 +117,7 @@ public class RopeSystem : MonoBehaviour
         }
         else if (Input.GetAxis("Vertical") < 0f && ropeAttached && !playerMovement.isGrounded)
         {
-            ropeJoint.distance += Time.deltaTime * climbSpeed;
+            ropeJoint.distance += Time.deltaTime * climbSpeed * 1.5f;
             distanceSet = false;
         }
     }
