@@ -71,8 +71,7 @@ public class Player : MonoBehaviour
     private void SlopeCheck() {
         SlopeCheckHorizontal(isGroundedChecker.position);
     }
-    private void SlopeCheckHorizontal(Vector2 checkPos) {
-        Debug.Log("check");  
+    private void SlopeCheckHorizontal(Vector2 checkPos) { 
         RaycastHit2D slopeHitFront = Physics2D.Raycast(checkPos, transform.right, checkGroundRadius, groundLayer);
         RaycastHit2D slopeHitBack = Physics2D.Raycast(checkPos, -transform.right, checkGroundRadius, groundLayer);
         if (slopeHitFront) {
@@ -89,7 +88,6 @@ public class Player : MonoBehaviour
         }
     }
     private void SlopeCheckVertical(Vector2 checkPos) {
-        Debug.Log("check 2");  
         RaycastHit2D hit = Physics2D.Raycast(checkPos, Vector2.down, checkGroundRadius * 2, groundLayer);
         if (hit) {
             slopeNormalPerp = Vector2.Perpendicular(hit.normal).normalized;            
@@ -120,8 +118,10 @@ public class Player : MonoBehaviour
             if (x != 0) moveWithSlopeCheck(x);
             // Debug.Log("x: " + x + ", velocity: " + newvelocity);
             if (isGrounded && !(isOnSlope && !canWalkOnSlope) // apply friction when standing on ground or walkable slope
-                && (x == 0 || Mathf.Sign(newvelocity)!=Mathf.Sign(x))) // only when directional input is 0 or in opposite direction of movement
+                && (x == 0 || Mathf.Sign(newvelocity)!=Mathf.Sign(x))) { // only when directional input is 0 or in opposite direction of movement
+                    Debug.Log("applying friction!");
                     newvelocity *= .95f; // friction
+                }
         }
             
         rb.velocity = new Vector2(newvelocity, rb.velocity.y);
@@ -152,6 +152,7 @@ public class Player : MonoBehaviour
             audioSource.Play();
             rb.velocity = new Vector2(rb.velocity.x, jumpForce/(1 + (rb.mass-1)/3));
             lastTimeGrounded = int.MinValue;
+            isGrounded = false;
         }
     }
     void BetterJump() {

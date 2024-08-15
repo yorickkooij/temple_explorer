@@ -21,7 +21,7 @@ public class LoadStructure_New : MonoBehaviour
             }
         }
         foreach(RoomInstantiator_New room in allRooms) {
-            // room.GenerateObjects();
+            room.GenerateObjects();
         }
     }
     private bool Generate() {

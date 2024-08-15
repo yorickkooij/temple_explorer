@@ -181,7 +181,7 @@ MonoBehaviour:
   rules:
   - ruleType: 1
     query: Small-Room&Structure
-    chance: 1
+    chance: 0.8
 --- !u!1 &698617570135357913
 GameObject:
   m_ObjectHideFlags: 0

@@ -2699,7 +2699,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 36744ac202e5c684db7cea982c7113ba, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  rooms: 100
+  rooms: 5
   rules:
   - ruleType: 1
     query: Room

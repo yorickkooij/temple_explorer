@@ -5,12 +5,12 @@ using UnityEngine.Tilemaps;
 public class TileSupplier : MonoBehaviour
 {
     public GameObject generatorContainer;
-    public Tilemap tilemap;
     public int zIndex = 0;
     private static Color white = Color.white;
     private static Matrix4x4 identity = Matrix4x4.identity;
 
     public void addBuildToJob(List<TileChangeData> changes, Tilemap destination) {
+        var tilemap = this.GetComponent<Tilemap>();
         tilemap.CompressBounds();
         var offset = destination.WorldToCell(tilemap.transform.position - destination.transform.position);
         var allTiles = tilemap.cellBounds.allPositionsWithin;
@@ -31,6 +31,6 @@ public class TileSupplier : MonoBehaviour
                 else i.Build(changes, offset);
             }
         }
-        tilemap.gameObject.SetActive(false);
+        gameObject.SetActive(false);
     }
 }
