@@ -26,5 +26,6 @@
         "rgba(250, 250, 250, 0.5)",
         "rgba(250, 250, 250, 0.7)",
         "rgba(250, 250, 250, 0.9)"
-      ]
+    ],
+    "dotnet.defaultSolution": "Temple Explorer.sln"
 }
