@@ -16,7 +16,8 @@ public class RopeSystem : MonoBehaviour
     public LineRenderer ropeRenderer;
     public LayerMask ropeLayerMask;
 
-    private float ropeMaxCastDistance = 20f;
+    private float ropeMaxLength = 20f;
+    private float ropeCurrentLength;
     private List<Vector2> ropePositions = new List<Vector2>();
     private bool distanceSet;
 
@@ -118,12 +119,17 @@ public class RopeSystem : MonoBehaviour
         else if (Input.GetAxis("Vertical") < 0f && ropeAttached && !playerMovement.isGrounded)
         {
             ropeJoint.distance += Time.deltaTime * climbSpeed * 1.5f;
+            if (ropeJoint.distance + ropeCurrentLength > ropeMaxLength)
+            {
+                ropeJoint.distance = ropeMaxLength - ropeCurrentLength;
+            }
             distanceSet = false;
         }
     }
 
     private void UpdateRopePositions()
     {
+        ropeCurrentLength = 0f;
         // 1
         if (!ropeAttached)
         {
@@ -136,6 +142,7 @@ public class RopeSystem : MonoBehaviour
         // 3
         for (var i = ropeRenderer.positionCount - 1; i >= 0; i--)
         {
+            ropeCurrentLength += (i == ropeRenderer.positionCount - 1) ? 0 : Vector2.Distance(ropePositions.ElementAt(i), ropePositions.ElementAt(i + 1));
             if (i != ropeRenderer.positionCount - 1) // if not the Last point of line renderer
             {
                 ropeRenderer.SetPosition(i, ropePositions[i]);
@@ -203,9 +210,11 @@ public class RopeSystem : MonoBehaviour
 
         var result = Vector2.zero;
         var minDist = float.MaxValue;
-        foreach(Vector2 path in allPaths) {
+        foreach (Vector2 path in allPaths)
+        {
             var dist = Vector2.Distance(hit.point, polyCollider.transform.TransformPoint(path));
-            if(dist < minDist){
+            if (dist < minDist)
+            {
                 minDist = dist;
                 result = polyCollider.transform.TransformPoint(path);
             }

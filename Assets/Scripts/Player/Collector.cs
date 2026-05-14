@@ -27,7 +27,7 @@ public class Collector : MonoBehaviour
                 last.OnDrop();
                 last.transform.SetPositionAndRotation(transform.position,
                     Quaternion.FromToRotation(Vector3.zero, new Vector3(Random.value - 0.5f, Random.value - 0.5f, 0)));
-                last.GetComponent<Rigidbody2D>().velocity = Vector2.zero;
+                last.GetComponent<Rigidbody2D>().linearVelocity = Vector2.zero;
                 last.GetComponent<Rigidbody2D>().AddForce(new Vector2((Random.value - 0.5f) * 2f, 1f + Random.value), ForceMode2D.Impulse);
                 last.GetComponent<Rigidbody2D>().AddTorque(Random.value - 0.5f);
                 rb.mass -= last.Weight;

@@ -25,7 +25,7 @@ public class ArrowTrap : MonoBehaviour
             rechargeIn = rechargeTime;
             var newArrow = GameObject.Instantiate(arrow, new Vector2(transform.position.x + (right ? 1.05f : -1.05f), transform.position.y), Quaternion.identity);
             newArrow.GetComponent<SpriteRenderer>().flipX = right;
-            newArrow.GetComponent<Rigidbody2D>().velocity = new Vector2(shotspeed * (right ? 1 : -1), 0);
+            newArrow.GetComponent<Rigidbody2D>().linearVelocity = new Vector2(shotspeed * (right ? 1 : -1), 0);
         }
     }
 }

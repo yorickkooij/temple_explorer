@@ -76,7 +76,7 @@ public class RopeHook : MonoBehaviour
             sprite.enabled = true;
             ropeRenderer.enabled = true;
             transform.position = player.transform.position;
-            rb.velocity = Vector2.zero;
+            rb.linearVelocity = Vector2.zero;
             rb.SetRotation((aimAngle + 0.5f * Mathf.PI) * Mathf.Rad2Deg);
             rb.AddForce(aimDirection * firingForce, ForceMode2D.Impulse);
             fired = true;
@@ -107,7 +107,7 @@ public class RopeHook : MonoBehaviour
         transform.position = player.transform.position;
         transform.SetParent(player.transform);
         ropePositions.Clear();
-        rb.velocity = Vector2.zero;
+        rb.linearVelocity = Vector2.zero;
         ropeSystem.ResetRope();
     }
     private void OnCollisionEnter2D(Collision2D collision)
@@ -116,7 +116,7 @@ public class RopeHook : MonoBehaviour
         transform.SetParent(collision.transform);
         mCollider.enabled = false;
         rb.isKinematic = true;
-        rb.velocity = Vector2.zero;
+        rb.linearVelocity = Vector2.zero;
         rb.angularVelocity = 0;
         ropeRenderer.enabled = false;
         hooked = true;

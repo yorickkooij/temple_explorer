@@ -6,7 +6,7 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/Room Loader Templates.unity
+    path: Assets/Scenes/Room Loader Stress Test.unity
     guid: d60ea010da2dec448b2aefda2f2198c1
   - enabled: 1
     path: Assets/Scenes/Old/Test Room 1.unity
@@ -15,3 +15,4 @@ EditorBuildSettings:
     path: Assets/Scenes/One Room Testbox.unity
     guid: 481b9899050b9bd4393ed07e95fecffb
   m_configObjects: {}
+  m_UseUCBPForAssetBundles: 0

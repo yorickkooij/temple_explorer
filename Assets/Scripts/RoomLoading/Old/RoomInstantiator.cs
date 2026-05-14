@@ -62,7 +62,7 @@ public class RoomInstantiator : MonoBehaviour
             ContactFilter2D filter = new ContactFilter2D();
             filter.SetLayerMask(LayerMask.GetMask("AnchorPoint"));
             var anchor = getAnchorPoint(c);
-            anchor.OverlapCollider(filter, results);
+            anchor.Overlap(filter, results);
             if(results[0]!=null && results[0]!=anchor){
                 var other = results[0].GetComponent<AnchorPoint>();
                 ConnectTo(other.room, other.roomPosition, c);

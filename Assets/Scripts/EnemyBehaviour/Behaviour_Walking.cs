@@ -29,7 +29,7 @@ public class Behaviour_Walking : MonoBehaviour
     void Update()
     {
         bool inPlayerRange = TryFollow();
-        float velocitydiff = targetVelocity.x - rb.velocity.x;
+        float velocitydiff = targetVelocity.x - rb.linearVelocity.x;
         if(velocitydiff != 0) {
             bool groundedLeft = CheckIfGrounded(isGroundedLeft);
             bool groundedRight = CheckIfGrounded(isGroundedRight);
@@ -41,17 +41,17 @@ public class Behaviour_Walking : MonoBehaviour
                         ar.Play("Idle");
                     } else {
                         targetVelocity.x = -targetVelocity.x;
-                        velocitydiff = targetVelocity.x - rb.velocity.x;
+                        velocitydiff = targetVelocity.x - rb.linearVelocity.x;
                     }
                 }
                 // adapt the velocity (only when grounded)
-                rb.velocity += new Vector2(velocitydiff * 0.05f, 0);
+                rb.linearVelocity += new Vector2(velocitydiff * 0.05f, 0);
             }
             if(!groundedLeft && !groundedRight)
-                rb.velocity *= new Vector2(0.95f, 1f); 
+                rb.linearVelocity *= new Vector2(0.95f, 1f); 
         }
-        if( Mathf.Abs(rb.velocity.x) > 0.2f * Mathf.Abs(targetVelocity.x) && targetVelocity.x != 0 )
-            sr.flipX = rb.velocity.x > 0 ? animationRightDirection : !animationRightDirection;
+        if( Mathf.Abs(rb.linearVelocity.x) > 0.2f * Mathf.Abs(targetVelocity.x) && targetVelocity.x != 0 )
+            sr.flipX = rb.linearVelocity.x > 0 ? animationRightDirection : !animationRightDirection;
     }
 
     private bool TryFollow() {

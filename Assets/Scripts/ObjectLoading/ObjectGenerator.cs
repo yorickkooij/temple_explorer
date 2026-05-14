@@ -4,8 +4,9 @@ public class ObjectGenerator : MonoBehaviour, IObjectGenerator
 {
     public GenerationRule[] rules;
     private bool generated = false;
-    
-    private void Start() {
+
+    private void Start()
+    {
         Generate();
     }
 
@@ -16,13 +17,15 @@ public class ObjectGenerator : MonoBehaviour, IObjectGenerator
         Gizmos.DrawSphere(new Vector3(transform.position.x, transform.position.y, 0.02f), .4f);
     }
 
-    public void Generate() {
-        if(generated) return;
-        var o = GameObject.Find("ObjectDictionary").GetComponent<ObjectDictionary>().getByRuleSet(rules);
-        if(o == null) return;
-        var a = GameObject.Instantiate(o);
+    public void Generate()
+    {
+        if (generated) return;
+        var o = ObjectDictionary.Instance.getByRuleSet(rules);
+        if (o == null) return;
+        var a = Instantiate(o);
         a.Reposition(gameObject.transform.position);
-        foreach(IObjectGenerator obj in a.GetComponentsInChildren<IObjectGenerator>()) {
+        foreach (IObjectGenerator obj in a.GetComponentsInChildren<IObjectGenerator>())
+        {
             obj.Generate();
         }
         generated = true;
