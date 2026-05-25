@@ -9,7 +9,7 @@ public class BridgeGenerator : MonoBehaviour
     public LineRenderer ropeRenderer;
     public float interval = 0.8f;
     public float generationchance = 0.6f;
-    private List<GameObject> positions = new List<GameObject>();
+    private readonly List<GameObject> positions = new List<GameObject>();
     void Start()
     {
         if (Random.Range(0f, 1f) > generationchance) {
@@ -18,8 +18,8 @@ public class BridgeGenerator : MonoBehaviour
             return;
         };
         var distance = (int)((to.transform.position - from.transform.position).magnitude / interval);
-        var distance_parts = (to.transform.position - from.transform.position) / distance;
-        var lastObject = from;
+        Vector3 distance_parts = (to.transform.position - from.transform.position) / distance;
+        GameObject lastObject = from;
         positions.Add(from);
         for(int i = 1; i < distance; i++) {
             var newPart = GameObject.Instantiate(bridgeParts, from.transform.position + i * distance_parts, Quaternion.identity);
@@ -32,7 +32,7 @@ public class BridgeGenerator : MonoBehaviour
         ropeRenderer.positionCount = positions.Count;
     }
     private void Connect2(GameObject from, GameObject to, float distance) {
-        var joint = from.AddComponent<HingeJoint2D>();
+        HingeJoint2D joint = from.AddComponent<HingeJoint2D>();
         joint.connectedBody = to.GetComponent<Rigidbody2D>();
         joint.autoConfigureConnectedAnchor = true;
         //joint.autoConfigureDistance = true;

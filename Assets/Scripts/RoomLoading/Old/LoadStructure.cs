@@ -23,14 +23,14 @@ public class LoadStructure : MonoBehaviour
         for(int depth = 1; depth < layers; depth++){
             var xpos = layers * roomSize.x + depth * roomSize.x;
 
-            var a = Instantiate(lowToTwo, new Vector3(xpos, ((layers - depth)*0.5f)*roomSize.y, 0), rot);
+            GameObject a = Instantiate(lowToTwo, new Vector3(xpos, ((layers - depth)*0.5f)*roomSize.y, 0), rot);
             a.transform.localScale += new Vector3(-2.0f, 0f, 0f);
-            var b = Instantiate(highToTwo, new Vector3(xpos, -((layers - depth)*0.5f)*roomSize.y, 0), rot);
+            GameObject b = Instantiate(highToTwo, new Vector3(xpos, -((layers - depth)*0.5f)*roomSize.y, 0), rot);
             b.transform.localScale += new Vector3(-2.0f, 0f, 0f);
             for(int middleRooms = 1; middleRooms < (layers - depth); middleRooms++)
                 Instantiate(twoToTwo, new Vector3(xpos, ((layers - depth)*0.5f - middleRooms)*roomSize.y, 0), rot);
         }
-        var exit = Instantiate(entrance, new Vector3((2*layers)*roomSize.x,0,0), rot);
+        GameObject exit = Instantiate(entrance, new Vector3((2*layers)*roomSize.x,0,0), rot);
         exit.transform.localScale += new Vector3(-2.0f, 0f, 0f);
     }
 }

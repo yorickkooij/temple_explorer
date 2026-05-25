@@ -2,8 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class Behaviour_Walking : MonoBehaviour
-{
+public class Behaviour_Walking : MonoBehaviour {
     public float followdistance = 4f, speed = 2f, idlespeed = 1f, standstillchance = .3f;
     public float minDirectionChangeInterval = 1, maxDirectionChangeInterval = 1.5f;
     Player player;
@@ -14,10 +13,9 @@ public class Behaviour_Walking : MonoBehaviour
     Animator ar;
     Vector2 targetVelocity;
 
-    bool animationRightDirection = true;
-    void Start()
-    {
-        player = GameObject.FindObjectOfType<Player>();
+    readonly bool animationRightDirection = true;
+    void Start() {
+        player = FindAnyObjectByType<Player>();
         rb = GetComponent<Rigidbody2D>();
         sr = GetComponent<SpriteRenderer>();
         ar = GetComponent<Animator>();
@@ -26,20 +24,20 @@ public class Behaviour_Walking : MonoBehaviour
     }
 
     // Update is called once per frame
-    void Update()
-    {
+    void Update() {
         bool inPlayerRange = TryFollow();
         float velocitydiff = targetVelocity.x - rb.linearVelocity.x;
-        if(velocitydiff != 0) {
+        if (velocitydiff != 0) {
             bool groundedLeft = CheckIfGrounded(isGroundedLeft);
             bool groundedRight = CheckIfGrounded(isGroundedRight);
-            if(groundedLeft || groundedRight || inPlayerRange){
+            if (groundedLeft || groundedRight || inPlayerRange) {
                 //Check if edge was reached
-                if(!inPlayerRange && ((targetVelocity.x > 0 && !groundedRight) || (targetVelocity.x < 0 && !groundedLeft))) {
-                    if(Random.Range(0f, 1f) < standstillchance) {
+                if (!inPlayerRange && ((targetVelocity.x > 0 && !groundedRight) || (targetVelocity.x < 0 && !groundedLeft))) {
+                    if (Random.Range(0f, 1f) < standstillchance) {
                         targetVelocity.x = 0;
                         ar.Play("Idle");
-                    } else {
+                    }
+                    else {
                         targetVelocity.x = -targetVelocity.x;
                         velocitydiff = targetVelocity.x - rb.linearVelocity.x;
                     }
@@ -47,27 +45,28 @@ public class Behaviour_Walking : MonoBehaviour
                 // adapt the velocity (only when grounded)
                 rb.linearVelocity += new Vector2(velocitydiff * 0.05f, 0);
             }
-            if(!groundedLeft && !groundedRight)
-                rb.linearVelocity *= new Vector2(0.95f, 1f); 
+            if (!groundedLeft && !groundedRight)
+                rb.linearVelocity *= new Vector2(0.95f, 1f);
         }
-        if( Mathf.Abs(rb.linearVelocity.x) > 0.2f * Mathf.Abs(targetVelocity.x) && targetVelocity.x != 0 )
+        if (Mathf.Abs(rb.linearVelocity.x) > 0.2f * Mathf.Abs(targetVelocity.x) && targetVelocity.x != 0)
             sr.flipX = rb.linearVelocity.x > 0 ? animationRightDirection : !animationRightDirection;
     }
 
     private bool TryFollow() {
-        Vector2 relativepos =  player.transform.position - transform.position;
+        Vector2 relativepos = player.transform.position - transform.position;
         float dist = relativepos.magnitude;
-        if(dist < followdistance) {
-            
+        if (dist < followdistance) {
+
             float xdist = Mathf.Abs(relativepos.x);
-            if(xdist < 0.1f * speed){
+            if (xdist < 0.1f * speed) {
                 targetVelocity.x = 0;
                 ar.Play("Idle");
             }
-            else if(relativepos.x > 0) {
+            else if (relativepos.x > 0) {
                 targetVelocity.x = speed;
                 ar.Play("Walking");
-            } else {
+            }
+            else {
                 targetVelocity.x = -speed;
                 ar.Play("Walking");
             }
@@ -75,38 +74,35 @@ public class Behaviour_Walking : MonoBehaviour
         }
         return false;
     }
-    IEnumerator NewHeading()
-    {
-        while (true)
-        {
+    IEnumerator NewHeading() {
+        while (true) {
             NewDirection();
             yield return new WaitForSeconds(minDirectionChangeInterval == maxDirectionChangeInterval ?
                 minDirectionChangeInterval : Random.Range(minDirectionChangeInterval, maxDirectionChangeInterval));
         }
     }
 
-    void NewDirection()
-    {
-        if(Random.Range(0f, 1f) < standstillchance){
+    void NewDirection() {
+        if (Random.Range(0f, 1f) < standstillchance) {
             targetVelocity.x = 0;
             ar.Play("Idle");
-        } else {
+        }
+        else {
             targetVelocity.x = Random.Range(0f, 1f) > 0.5f ? idlespeed : -idlespeed;
             ar.Play("Walking");
         }
     }
 
-    private void OnCollisionEnter2D(Collision2D collision)
-    {
+    private void OnCollisionEnter2D(Collision2D collision) {
         if (targetVelocity == Vector2.zero) {
             NewDirection();
-        } else {
+        }
+        else {
             targetVelocity = targetVelocity * -1;
         }
     }
 
-    private bool CheckIfGrounded(Transform isGroundedChecker)
-    {
+    private bool CheckIfGrounded(Transform isGroundedChecker) {
         Collider2D collider = Physics2D.OverlapCircle(isGroundedChecker.position, .05f, groundLayer);
         return collider != null;
     }

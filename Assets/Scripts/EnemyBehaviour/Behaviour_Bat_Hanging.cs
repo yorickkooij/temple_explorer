@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class Behaviour_Bat_Hanging : MonoBehaviour
@@ -15,7 +13,7 @@ public class Behaviour_Bat_Hanging : MonoBehaviour
     {
         sr = GetComponent<SpriteRenderer>();
         bc = GetComponent<BoxCollider2D>();
-        Player = GameObject.FindObjectOfType<Player>();
+        Player = FindAnyObjectByType<Player>();
     }
 
     // Update is called once per frame

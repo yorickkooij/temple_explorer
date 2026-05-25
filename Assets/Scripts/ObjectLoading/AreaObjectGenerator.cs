@@ -19,9 +19,9 @@ public class AreaObjectGenerator : MonoBehaviour, IObjectGenerator
         if(Random.Range(0f, 1f) > areaRule.chance) return;
         int times = Random.Range(areaRule.min, areaRule.max);
         for(int i = 0; i < times; i++) {
-            var o = GameObject.Find("ObjectDictionary").GetComponent<ObjectDictionary>().getByRuleSet(rules);
+            GeneratedObject o = GameObject.Find("ObjectDictionary").GetComponent<ObjectDictionary>().getByRuleSet(rules);
             if(o == null) continue;
-            var a = GameObject.Instantiate(o);
+            GeneratedObject a = GameObject.Instantiate(o);
             a.Reposition(new Vector3(
                 Random.Range(area.xMin, area.xMax) + transform.position.x,
                 Random.Range(area.yMin, area.yMax) + transform.position.y, 0));

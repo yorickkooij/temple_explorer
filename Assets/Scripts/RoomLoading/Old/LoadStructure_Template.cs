@@ -15,7 +15,7 @@ public class LoadStructure_Template : MonoBehaviour
     private Vector3 v3zero = new Vector3(0,0,0);
     void Awake() {
         dictionary = GameObject.Find("ObjectDictionary").GetComponent<ObjectDictionary>();
-        var newRoom = Instantiate(dictionary.getByRuleSet(rules), v3zero, quatzero);
+        GeneratedObject newRoom = Instantiate(dictionary.getByRuleSet(rules), v3zero, quatzero);
         GenerateFromRoom(newRoom.GetComponent<RoomInstantiator>(), 1);
     }
     private void GenerateFromRoom(RoomInstantiator room, int layer) {
@@ -27,7 +27,7 @@ public class LoadStructure_Template : MonoBehaviour
     }
     private void expandRoom(RoomInstantiator room, RoomConnection from, RoomConnection to, int currentLayer) {
         if(roomSpaceFree(room.getAnchorPoint(from))){
-            var newRoom = Instantiate(dictionary.getByRuleSet(rules), v3zero, quatzero);
+            GeneratedObject newRoom = Instantiate(dictionary.getByRuleSet(rules), v3zero, quatzero);
             RoomInstantiator newRoomI = newRoom.GetComponent<RoomInstantiator>();
             newRoomI.ConnectTo(room, from, to);
             GenerateFromRoom(newRoomI, currentLayer + 1);

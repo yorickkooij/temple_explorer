@@ -1,167 +1,130 @@
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public class RopeHook : MonoBehaviour
-{
-    public float firingForce = 30f;
-    public GameObject player;
-    public LayerMask ropeLayerMask;
-    public RopeSystem ropeSystem;
-
+[RequireComponent(typeof(SpriteRenderer))]
+[RequireComponent(typeof(Collider2D))]
+[RequireComponent(typeof(Rigidbody2D))]
+[RequireComponent(typeof(LineRenderer))]
+[RequireComponent(typeof(AudioSource))]
+public class RopeHook : MonoBehaviour {
+    
+    private LayerMask ropeLayerMask;
+    
+    private GameObject owner;
+    private RopeSystem ropeSystem;
     private SpriteRenderer sprite;
     private Collider2D mCollider;
     private Rigidbody2D rb;
-    private List<Vector2> ropePositions = new List<Vector2>();
+    private readonly List<Vector2> ropePositions = new();
     private LineRenderer ropeRenderer;
-    private bool fired = false, hooked = false, reeling = false;
-    private Vector2 oldHookPos;
     private AudioSource audioSource;
+    private Vector2 hookpos, oldHookPos, playerpos;
+
+    // Settings
+    public float firingForce = 30f;
     public AudioClip shootAudio, hitAudio;
 
-    private Vector2 hookpos, playerpos;
-    // Start is called before the first frame update
-    void Start()
-    {
+    void Awake() {
         sprite = GetComponent<SpriteRenderer>();
         mCollider = GetComponent<Collider2D>();
         rb = GetComponent<Rigidbody2D>();
         ropeRenderer = GetComponent<LineRenderer>();
         audioSource = GetComponent<AudioSource>();
-        Physics2D.IgnoreCollision(player.GetComponent<Collider2D>(), mCollider);
+        owner = GetComponentInParent<Player>().gameObject;
+        ropeSystem = owner.GetComponent<RopeSystem>();
+        Physics2D.IgnoreCollision(owner.GetComponent<Collider2D>(), mCollider);
+        ropeLayerMask = LayerMask.GetMask("Ground");
     }
 
-    // Update is called once per frame
-    void Update()
-    {
+    void Update() {
         hookpos = transform.position;
-        playerpos = player.transform.position;
+        playerpos = owner.transform.position;
+        var idle = ropeSystem.ropeState == RopeState.Idle;
+        var fired = ropeSystem.ropeState == RopeState.Fired;
+        var hooked = ropeSystem.ropeState == RopeState.Hooked;
 
-        
-        if(fired&&!hooked)
-        {
-            Vector2 lastRopePoint = ropePositions.Any<Vector2>()?ropePositions.First():playerpos;
-            var Dir = (lastRopePoint - hookpos).normalized;
-            var rotAngle = Mathf.Atan2(Dir.y, Dir.x);
-            rb.SetRotation((rotAngle - 0.5f * Mathf.PI) * Mathf.Rad2Deg);
-            Debug.DrawLine(hookpos, hookpos + Dir, Color.green, 1f);
-            var hookToCurrentNextHit = Physics2D.Raycast(hookpos, Dir, Mathf.Max(0,Vector2.Distance(hookpos, lastRopePoint) - 0.1f), ropeLayerMask);
-
-            // 3
-            if (hookToCurrentNextHit)
-            {
-                var colliderWithVertices = hookToCurrentNextHit.collider as CompositeCollider2D;
-                if (colliderWithVertices != null)
-                {
-                    var closestPointToHit = GetClosestColliderPointFromRaycastHit(hookToCurrentNextHit, colliderWithVertices);
-                    ropePositions.Insert(0,closestPointToHit);
-                }
-            }
-            
+        if (fired) {
+            RopeCollisionCheck();
             UpdateRopePositions();
         }
-
-        if (!fired && Input.GetMouseButton(0))
-        {
-            audioSource.PlayOneShot(shootAudio);
-            var worldMousePosition = Camera.main.ScreenToWorldPoint(new Vector3(Input.mousePosition.x, Input.mousePosition.y, 0f));
-            var facingDirection = worldMousePosition - player.transform.position;
-            var aimAngle = Mathf.Atan2(facingDirection.y, facingDirection.x);
-            if (aimAngle < 0f) aimAngle = Mathf.PI * 2 + aimAngle;
-
-            var aimDirection = (Quaternion.Euler(0, 0, aimAngle * Mathf.Rad2Deg) * Vector2.right).normalized;
-
-            mCollider.enabled = true;
-            sprite.enabled = true;
-            ropeRenderer.enabled = true;
-            transform.position = player.transform.position;
-            rb.linearVelocity = Vector2.zero;
-            rb.SetRotation((aimAngle + 0.5f * Mathf.PI) * Mathf.Rad2Deg);
-            rb.AddForce(aimDirection * firingForce, ForceMode2D.Impulse);
-            fired = true;
-            UpdateRopePositions();
+        if (idle && Input.GetMouseButton(0)) {
+            FireHook();
         }
-
-        if (fired && Input.GetMouseButton(1))
-        {
+        if ((fired || hooked) && Input.GetMouseButton(1)) {
             ResetHook();
         }
-        if(fired && hooked)
-        {
-            if (oldHookPos != (Vector2)transform.position)
-            {
-                ropeSystem.HookMoved(transform.position);
-                oldHookPos = transform.position;
-            }
+        if (hooked && oldHookPos != (Vector2)transform.position) {
+            ropeSystem.HookMoved(transform.position);
+            oldHookPos = transform.position;
         }
     }
 
-    public void ResetHook()
-    {
-        fired = false; hooked = false;
+    public void FireHook() {
+        audioSource.PlayOneShot(shootAudio);
+        Vector3 worldMousePosition = Camera.main.ScreenToWorldPoint(new Vector3(Input.mousePosition.x, Input.mousePosition.y, 0f));
+        Vector3 facingDirection = worldMousePosition - owner.transform.position;
+        var aimAngle = Mathf.Atan2(facingDirection.y, facingDirection.x);
+        if (aimAngle < 0f) aimAngle = Mathf.PI * 2 + aimAngle;
+
+        Vector3 aimDirection = (Quaternion.Euler(0, 0, aimAngle * Mathf.Rad2Deg) * Vector2.right).normalized;
+
+        mCollider.enabled = true;
+        sprite.enabled = true;
+        ropeRenderer.enabled = true;
+        transform.position = owner.transform.position;
+        rb.linearVelocity = Vector2.zero;
+        rb.SetRotation((aimAngle + 0.5f * Mathf.PI) * Mathf.Rad2Deg);
+        rb.AddForce(aimDirection * firingForce, ForceMode2D.Impulse);
+        ropeSystem.ropeState = RopeState.Fired;
+        UpdateRopePositions();
+    }
+
+    public void ResetHook() {
         mCollider.enabled = false;
         sprite.enabled = false;
         ropeRenderer.enabled = false;
-        rb.isKinematic = false;
-        transform.position = player.transform.position;
-        transform.SetParent(player.transform);
+        rb.bodyType = RigidbodyType2D.Dynamic;
+        transform.position = owner.transform.position;
+        transform.SetParent(owner.transform);
         ropePositions.Clear();
         rb.linearVelocity = Vector2.zero;
         ropeSystem.ResetRope();
     }
-    private void OnCollisionEnter2D(Collision2D collision)
-    {
+
+    private void RopeCollisionCheck() {
+        Vector2 lastRopePoint = ropePositions.Any<Vector2>() ? ropePositions.First() : playerpos;
+        Vector2 Dir = (lastRopePoint - hookpos).normalized;
+        var rotAngle = Mathf.Atan2(Dir.y, Dir.x);
+        rb.SetRotation((rotAngle - 0.5f * Mathf.PI) * Mathf.Rad2Deg);
+        Debug.DrawLine(hookpos, hookpos + Dir, Color.green, 1f);
+        RaycastHit2D hookToCurrentNextHit = Physics2D.Raycast(hookpos, Dir, Mathf.Max(0, Vector2.Distance(hookpos, lastRopePoint) - 0.1f), ropeLayerMask);
+        
+        if (hookToCurrentNextHit) {
+            CompositeCollider2D colliderWithVertices = hookToCurrentNextHit.collider as CompositeCollider2D;
+            if (colliderWithVertices != null) {
+                Vector2 closestPointToHit = RopeMath.GetClosestColliderPointFromRaycastHit(hookToCurrentNextHit, colliderWithVertices);
+                ropePositions.Insert(0, closestPointToHit);
+            }
+        }
+    }
+    private void OnCollisionEnter2D(Collision2D collision) {
         audioSource.PlayOneShot(hitAudio);
         transform.SetParent(collision.transform);
         mCollider.enabled = false;
-        rb.isKinematic = true;
+        rb.bodyType = RigidbodyType2D.Kinematic;
         rb.linearVelocity = Vector2.zero;
         rb.angularVelocity = 0;
         ropeRenderer.enabled = false;
-        hooked = true;
         oldHookPos = transform.position;
-
         ropeSystem.ConnectRope(transform.position, ropePositions);
-
-        //rb.constraints = RigidbodyConstraints2D.FreezeAll;
     }
 
-    private void UpdateRopePositions()
-    {
+    private void UpdateRopePositions() {
         ropeRenderer.positionCount = 2 + ropePositions.Count;
         ropeRenderer.SetPosition(0, transform.position);
-
         for (var i = 0; i < ropePositions.Count; i++)
             ropeRenderer.SetPosition(i + 1, ropePositions[i]);
-
-        ropeRenderer.SetPosition(ropePositions.Count + 1, player.transform.position);
-    }
-
-    private Vector2 GetClosestColliderPointFromRaycastHit(RaycastHit2D hit, CompositeCollider2D polyCollider)
-    {
-        int pathCount = polyCollider.pathCount;
-
-        var allPaths = new List<Vector2>();
-
-        for (int i = 0; i < pathCount; i++)
-        {
-            Vector2[] pPoints = new Vector2[polyCollider.GetPathPointCount(i)];
-
-            var path = polyCollider.GetPath(i, pPoints);
-
-            allPaths.AddRange(pPoints);
-        }
-
-        var result = Vector2.zero;
-        var minDist = float.MaxValue;
-        foreach(Vector2 path in allPaths) {
-            var dist = Vector2.Distance(hit.point, polyCollider.transform.TransformPoint(path));
-            if(dist < minDist){
-                minDist = dist;
-                result = polyCollider.transform.TransformPoint(path);
-            }
-        }
-        return result;
+        ropeRenderer.SetPosition(ropePositions.Count + 1, owner.transform.position);
     }
 }

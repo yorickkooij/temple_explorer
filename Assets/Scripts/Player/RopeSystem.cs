@@ -1,83 +1,135 @@
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public class RopeSystem : MonoBehaviour
-{
+public enum RopeState {
+    Idle, Fired, Hooked, ReelIn
+}
+
+[RequireComponent(typeof(LineRenderer))]
+[RequireComponent(typeof(Player))]
+[RequireComponent(typeof(DistanceJoint2D))]
+public class RopeSystem : MonoBehaviour {
     public GameObject ropeHingeAnchor;
-    public DistanceJoint2D ropeJoint;
-    public Player playerMovement;
-
-    private bool ropeAttached;
-    private Vector2 playerPosition;
+    [HideInInspector] public RopeState ropeState = RopeState.Idle;
+    [HideInInspector] public List<Vector2> ropePositions = new List<Vector2>();
     private Rigidbody2D ropeHingeAnchorRb;
-
-    public LineRenderer ropeRenderer;
-    public LayerMask ropeLayerMask;
-
-    private float ropeMaxLength = 20f;
+    private LineRenderer ropeRenderer;
+    private LayerMask ropeLayerMask;
+    private DistanceJoint2D ropeJoint;
+    private Player player;
     private float ropeCurrentLength;
-    private List<Vector2> ropePositions = new List<Vector2>();
     private bool distanceSet;
+    private Vector2 playerPosition => transform.position;
 
+    // Settings
     public float climbSpeed = 3f;
+    public float ropeMaxLength = 20f;
 
-    void Awake()
-    {
+    void Awake() {
+        ropeJoint = GetComponent<DistanceJoint2D>();
         ropeJoint.enabled = false;
-        playerPosition = transform.position;
         ropeHingeAnchorRb = ropeHingeAnchor.GetComponent<Rigidbody2D>();
+        ropeRenderer = GetComponent<LineRenderer>();
+        ropeLayerMask = LayerMask.GetMask("Ground");
+        player = GetComponent<Player>();
     }
 
-    void Update()
-    {
-        playerPosition = transform.position;
+    void Update() {
+        if (ropeState == RopeState.Hooked) {
+            RopeCollisionCheck();
+        }
+        if (ropeState != RopeState.Idle) {
+            UpdateRopePositions();
+        }
+        if (ropeState == RopeState.Hooked) {
+            HandleRopeLength();
+        }
+    }
 
-        if (ropeAttached)
-        {
-            if (ropePositions.Count > 0)
-            {
-                var lastRopePoint = ropePositions.Last();
-                var Dir = (lastRopePoint - playerPosition).normalized;
-                var playerToCurrentNextHit = Physics2D.Raycast(playerPosition, Dir, Vector2.Distance(playerPosition, lastRopePoint) - 0.1f, ropeLayerMask);
+    public void ResetRope() {
+        ropeJoint.enabled = false;
+        ropeState = RopeState.Idle;
+        ropeRenderer.positionCount = 2;
+        ropeRenderer.SetPosition(0, transform.position);
+        ropeRenderer.SetPosition(1, transform.position);
+        ropePositions.Clear();
+    }
 
-                if (playerToCurrentNextHit)
-                {
-                    var colliderWithVertices = playerToCurrentNextHit.collider as CompositeCollider2D;
-                    if (colliderWithVertices != null)
-                    {
-                        var closestPointToHit = GetClosestColliderPointFromRaycastHit(playerToCurrentNextHit, colliderWithVertices);
-                        ropePositions.Add(closestPointToHit);
-                        distanceSet = false;
-                    }
-                }
+    void RopeCollisionCheck() {
+        if (ropePositions.Count == 0) { return; }
+        Vector2 ropePoint = ropePositions.Last();
+        Vector2 Dir = (ropePoint - playerPosition).normalized;
+        RaycastHit2D ropeHit = Physics2D.Raycast(
+            playerPosition, Dir, Vector2.Distance(playerPosition, ropePoint) - 0.1f, ropeLayerMask
+        );
 
-                if (ropePositions.Count > 1)
-                {
-                    var secondLastRopepoint = ropePositions.ElementAt<Vector2>(ropePositions.Count - 2);
-                    var playerToSecondLastHit = Physics2D.Raycast(playerPosition, (secondLastRopepoint - playerPosition).normalized, Vector2.Distance(playerPosition, secondLastRopepoint) - 0.1f, ropeLayerMask);
-                    if (!playerToSecondLastHit.collider)
-                    {
-                        ropePositions.Remove(lastRopePoint);
-                        distanceSet = false;
-                    }
-
-                }
+        if (ropeHit) {
+            CompositeCollider2D colliderWithVertices = ropeHit.collider as CompositeCollider2D;
+            if (colliderWithVertices != null) {
+                Vector2 closestPointToHit = RopeMath.GetClosestColliderPointFromRaycastHit(ropeHit, colliderWithVertices);
+                ropePositions.Add(closestPointToHit);
+                distanceSet = false;
             }
         }
-        UpdateRopePositions();
-        HandleRopeLength();
+
+        if (ropePositions.Count > 1) {
+            ropePoint = ropePositions[ropePositions.Count - 2];
+            Dir = (ropePoint - playerPosition).normalized;
+            // Check to see if rope should "come loose" from the last rope point
+            ropeHit = Physics2D.Raycast(
+                playerPosition, Dir, Vector2.Distance(playerPosition, ropePoint) - 0.1f, ropeLayerMask
+            );
+            if (!ropeHit.collider) {
+                ropePositions.Remove(ropePositions.Last());
+                distanceSet = false;
+            }
+        }
     }
 
-    public void ConnectRope(Vector2 firstpoint, List<Vector2> rope)
-    {
+    private void UpdateRopePositions() {
+        ropeCurrentLength = 0f;
+        var ropeCount = ropePositions.Count;
+        if (ropeState != RopeState.Hooked || ropeCount == 0) { return; }
+
+        ropeRenderer.positionCount = ropeCount + 1;
+        ropeRenderer.SetPosition(0, ropePositions[0]);
+
+        for (var segment = 0; segment < ropeCount - 1; segment++) {
+            ropeCurrentLength += Vector2.Distance(ropePositions[segment], ropePositions[segment + 1]);
+            ropeRenderer.SetPosition(segment + 1, ropePositions[segment + 1]);
+        }
+
+        Vector2 lastRopePoint = ropePositions[ropeCount - 1];
+        ropeHingeAnchorRb.transform.position = lastRopePoint;
+        if (!distanceSet) {
+            ropeJoint.distance = Vector2.Distance(transform.position, lastRopePoint);
+            distanceSet = true;
+        }
+
+        ropeRenderer.SetPosition(ropeCount, transform.position);
+    }
+
+    private void HandleRopeLength() {
+        if (Input.GetAxis("Vertical") > 0f) {
+            ropeJoint.distance -= Time.deltaTime * climbSpeed / transform.GetComponent<Rigidbody2D>().mass;
+            distanceSet = false;
+        }
+        else if (Input.GetAxis("Vertical") < 0f && !player.isGrounded) {
+            ropeJoint.distance += Time.deltaTime * climbSpeed * 1.5f;
+            if (ropeJoint.distance + ropeCurrentLength > ropeMaxLength) {
+                ropeJoint.distance = ropeMaxLength - ropeCurrentLength;
+            }
+            distanceSet = false;
+        }
+    }
+
+    public void ConnectRope(Vector2 firstpoint, List<Vector2> rope) {
         ResetRope();
         ropeRenderer.enabled = true;
-        ropeAttached = true;
+        ropeState = RopeState.Hooked;
 
         transform.GetComponent<Rigidbody2D>().AddForce(new Vector2(0f, 2f), ForceMode2D.Impulse);
-        playerMovement.isSwinging = true;
 
         ropePositions.Add(firstpoint);
         ropePositions.AddRange(rope);
@@ -88,137 +140,10 @@ public class RopeSystem : MonoBehaviour
         ropeJoint.autoConfigureDistance = false;
         ropeJoint.maxDistanceOnly = true;
 
-        playerMovement.ropeHook = ropePositions.Last();
     }
-    public void HookMoved(Vector2 newposition)
-    {
+    public void HookMoved(Vector2 newposition) {
+        if(ropePositions.Count == 0) { return; }
         ropePositions.Remove(ropePositions.First());
         ropePositions.Insert(0, newposition);
-    }
-
-    // 6
-    public void ResetRope()
-    {
-        ropeJoint.enabled = false;
-        ropeAttached = false;
-        playerMovement.isSwinging = false;
-        ropeRenderer.positionCount = 2;
-        ropeRenderer.SetPosition(0, transform.position);
-        ropeRenderer.SetPosition(1, transform.position);
-        ropePositions.Clear();
-    }
-
-    private void HandleRopeLength()
-    {
-        // 1
-        if (Input.GetAxis("Vertical") > 0f && ropeAttached)
-        {
-            ropeJoint.distance -= Time.deltaTime * climbSpeed / transform.GetComponent<Rigidbody2D>().mass;
-            distanceSet = false;
-        }
-        else if (Input.GetAxis("Vertical") < 0f && ropeAttached && !playerMovement.isGrounded)
-        {
-            ropeJoint.distance += Time.deltaTime * climbSpeed * 1.5f;
-            if (ropeJoint.distance + ropeCurrentLength > ropeMaxLength)
-            {
-                ropeJoint.distance = ropeMaxLength - ropeCurrentLength;
-            }
-            distanceSet = false;
-        }
-    }
-
-    private void UpdateRopePositions()
-    {
-        ropeCurrentLength = 0f;
-        // 1
-        if (!ropeAttached)
-        {
-            return;
-        }
-
-        // 2
-        ropeRenderer.positionCount = ropePositions.Count + 1;
-
-        // 3
-        for (var i = ropeRenderer.positionCount - 1; i >= 0; i--)
-        {
-            ropeCurrentLength += (i == ropeRenderer.positionCount - 1) ? 0 : Vector2.Distance(ropePositions.ElementAt(i), ropePositions.ElementAt(i + 1));
-            if (i != ropeRenderer.positionCount - 1) // if not the Last point of line renderer
-            {
-                ropeRenderer.SetPosition(i, ropePositions[i]);
-
-                // 4
-                if (i == ropePositions.Count - 1 || ropePositions.Count == 1)
-                {
-                    var ropePosition = ropePositions[ropePositions.Count - 1];
-                    if (ropePositions.Count == 1)
-                    {
-                        ropeHingeAnchorRb.transform.position = ropePosition;
-                        if (!distanceSet)
-                        {
-                            ropeJoint.distance = Vector2.Distance(transform.position, ropePosition);
-                            distanceSet = true;
-                            playerMovement.ropeHook = ropePositions.Last();
-                        }
-                    }
-                    else
-                    {
-                        ropeHingeAnchorRb.transform.position = ropePosition;
-                        if (!distanceSet)
-                        {
-                            ropeJoint.distance = Vector2.Distance(transform.position, ropePosition);
-                            distanceSet = true;
-                            playerMovement.ropeHook = ropePositions.Last();
-                        }
-                    }
-                }
-                // 5
-                else if (i - 1 == ropePositions.IndexOf(ropePositions.Last()))
-                {
-                    var ropePosition = ropePositions.Last();
-                    ropeHingeAnchorRb.transform.position = ropePosition;
-                    if (!distanceSet)
-                    {
-                        ropeJoint.distance = Vector2.Distance(transform.position, ropePosition);
-                        distanceSet = true;
-                        playerMovement.ropeHook = ropePositions.Last();
-                    }
-                }
-            }
-            else
-            {
-                // 6
-                ropeRenderer.SetPosition(i, transform.position);
-            }
-        }
-    }
-
-    private Vector2 GetClosestColliderPointFromRaycastHit(RaycastHit2D hit, CompositeCollider2D polyCollider)
-    {
-        int pathCount = polyCollider.pathCount;
-
-        var allPaths = new List<Vector2>();
-
-        for (int i = 0; i < pathCount; i++)
-        {
-            Vector2[] pPoints = new Vector2[polyCollider.GetPathPointCount(i)];
-
-            var path = polyCollider.GetPath(i, pPoints);
-            allPaths.AddRange(pPoints);
-        }
-        Debug.Log(allPaths.Count);
-
-        var result = Vector2.zero;
-        var minDist = float.MaxValue;
-        foreach (Vector2 path in allPaths)
-        {
-            var dist = Vector2.Distance(hit.point, polyCollider.transform.TransformPoint(path));
-            if (dist < minDist)
-            {
-                minDist = dist;
-                result = polyCollider.transform.TransformPoint(path);
-            }
-        }
-        return result;
     }
 }

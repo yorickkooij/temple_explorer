@@ -10,14 +10,14 @@ public class TileSupplier : MonoBehaviour
     private static Matrix4x4 identity = Matrix4x4.identity;
 
     public void addBuildToJob(List<TileChangeData> changes, Tilemap destination) {
-        var tilemap = this.GetComponent<Tilemap>();
+        Tilemap tilemap = this.GetComponent<Tilemap>();
         tilemap.CompressBounds();
-        var offset = destination.WorldToCell(tilemap.transform.position - destination.transform.position);
-        var allTiles = tilemap.cellBounds.allPositionsWithin;
+        Vector3Int offset = destination.WorldToCell(tilemap.transform.position - destination.transform.position);
+        BoundsInt.PositionEnumerator allTiles = tilemap.cellBounds.allPositionsWithin;
         offset.z = 0;
         bool nextTile = true;
         while(nextTile) {
-            var tile = tilemap.GetTile(allTiles.Current);
+            TileBase tile = tilemap.GetTile(allTiles.Current);
             if(tile!=null) {
                 Vector3Int pos = allTiles.Current;
                 pos.z = zIndex;

@@ -9,10 +9,10 @@ public class LoadStructure_New : MonoBehaviour
     private ObjectDictionary dictionary;
     private Quaternion quatzero = Quaternion.Euler(0, 0, 0);
     private Vector3 v3zero = new Vector3(0,0,0);
-    private List<RoomInstantiator_New> allRooms = new List<RoomInstantiator_New>();
+    private readonly List<RoomInstantiator_New> allRooms = new List<RoomInstantiator_New>();
     void Awake() {
         dictionary = ObjectDictionary.Instance;
-        var newRoom = Instantiate(dictionary.getByRuleSet(rules), v3zero, quatzero).GetComponent<RoomInstantiator_New>();
+        RoomInstantiator_New newRoom = Instantiate(dictionary.getByRuleSet(rules), v3zero, quatzero).GetComponent<RoomInstantiator_New>();
         allRooms.Add(newRoom);
         for(int i = 1; i < rooms; i ++) {
             if(!Generate()) {
@@ -25,8 +25,8 @@ public class LoadStructure_New : MonoBehaviour
         }
     }
     private bool Generate() {
-        var randomList = allRooms.FindAll(room => room.GetConnections(Direction.Undefined, true).Count > 0).OrderBy(x => Random.value + x.getGepth + x.penalty);
-        var newRoom = Instantiate(dictionary.getByRuleSet(rules), v3zero, quatzero).GetComponent<RoomInstantiator_New>();
+        IOrderedEnumerable<RoomInstantiator_New> randomList = allRooms.FindAll(room => room.GetConnections(Direction.Undefined, true).Count > 0).OrderBy(x => Random.value + x.getGepth + x.penalty);
+        RoomInstantiator_New newRoom = Instantiate(dictionary.getByRuleSet(rules), v3zero, quatzero).GetComponent<RoomInstantiator_New>();
         foreach(RoomInstantiator_New other in randomList) {
             if(newRoom.ConnectTo(other, allRooms)) {
                 allRooms.Add(newRoom);

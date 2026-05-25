@@ -17,9 +17,9 @@ public class ObjectDictionary
             return _instance;
         }
     }
-    private GeneratedObject[] allObjects;
-    private Dictionary<string, GeneratedObject> idDictionary = new Dictionary<string, GeneratedObject>();
-    private Dictionary<string, List<GeneratedObject>> tagDictionary = new Dictionary<string, List<GeneratedObject>>();
+    private readonly GeneratedObject[] allObjects;
+    private readonly Dictionary<string, GeneratedObject> idDictionary = new Dictionary<string, GeneratedObject>();
+    private readonly Dictionary<string, List<GeneratedObject>> tagDictionary = new Dictionary<string, List<GeneratedObject>>();
     ObjectDictionary()
     {
         UnityEngine.Debug.Log("Loading objects...");

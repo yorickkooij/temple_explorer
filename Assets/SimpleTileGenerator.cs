@@ -10,15 +10,15 @@ public class SimpleTileGenerator : MonoBehaviour, ITileGenerator
 
     public bool useTilemap => true;
     public void Build(List<TileChangeData> changes, Tilemap destination){
-        var tilemap = this.GetComponentInChildren<Tilemap>();
+        Tilemap tilemap = this.GetComponentInChildren<Tilemap>();
         tilemap.CompressBounds();
-        var offset = destination.WorldToCell(tilemap.transform.position - destination.transform.position);
+        Vector3Int offset = destination.WorldToCell(tilemap.transform.position - destination.transform.position);
         offset.z = 0;
 
-        var allTiles = tilemap.cellBounds.allPositionsWithin;
+        BoundsInt.PositionEnumerator allTiles = tilemap.cellBounds.allPositionsWithin;
         bool nextTile = true;
         while(nextTile) {
-            var tile = tilemap.GetTile(allTiles.Current);
+            TileBase tile = tilemap.GetTile(allTiles.Current);
             if(tile!=null) {
                 Vector3Int pos = allTiles.Current;
                 pos.z = zIndex;

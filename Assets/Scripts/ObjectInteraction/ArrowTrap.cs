@@ -12,7 +12,7 @@ public class ArrowTrap : MonoBehaviour
     private float rechargeIn = 0;
     private void Start() {
         GetComponent<SpriteRenderer>().flipX = !right;
-        var trigger = GetComponent<BoxCollider2D>();
+        BoxCollider2D trigger = GetComponent<BoxCollider2D>();
         trigger.size = new Vector2(range, 0.5f);
         trigger.offset = new Vector2((right ? 1 : -1) * (0.5f + range/2), -0.15f); 
     }

@@ -10,8 +10,8 @@ public class TileCollector : MonoBehaviour
     }
     // [BurstCompile(CompileSynchronously = true)]
     public void CopyAllTilemaps(){
-        var tilemap = this.GetComponent<Tilemap>();
-        var allSuppliers = GameObject.FindObjectsOfType<TileSupplier>();
+        Tilemap tilemap = GetComponent<Tilemap>();
+        TileSupplier[] allSuppliers = FindObjectsByType<TileSupplier>();
         
         // List<TileChangeData>[] jobs = new List<TileChangeData>[allSuppliers.Length];
         // System.Threading.Tasks.Parallel.For(0, allSuppliers.Length, index => {

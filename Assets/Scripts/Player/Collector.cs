@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 public class Collector : MonoBehaviour
 {
-    private List<Collectible> collected = new List<Collectible>();
+    private readonly List<Collectible> collected = new List<Collectible>();
     private Rigidbody2D rb;
 
     public float totalvalue = 0;

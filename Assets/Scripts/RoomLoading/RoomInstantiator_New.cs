@@ -34,9 +34,9 @@ public class RoomInstantiator_New : MonoBehaviour
     }
 
     public bool ConnectTo(RoomInstantiator_New other, List<RoomInstantiator_New> allRooms) {
-        var ownConnections = this.GetConnections(Direction.Undefined, true).OrderBy(x => Random.value);
+        IOrderedEnumerable<Connection> ownConnections = this.GetConnections(Direction.Undefined, true).OrderBy(x => Random.value);
         foreach(Connection ownC in ownConnections) {
-            var otherConnections = other.GetConnections(opposite(ownC.direction), true).OrderBy(x => Random.value);
+            IOrderedEnumerable<Connection> otherConnections = other.GetConnections(opposite(ownC.direction), true).OrderBy(x => Random.value);
             foreach(Connection othC in otherConnections) {
                 Vector3 difference = ownC.anchorPoint.transform.position - othC.anchorPoint.transform.position;
                 if(difference!=Vector3.zero){

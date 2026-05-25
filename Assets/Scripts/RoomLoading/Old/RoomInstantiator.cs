@@ -10,7 +10,7 @@ public enum RoomConnection {
 }
 public class RoomInstantiator : MonoBehaviour
 {
-    private static RoomConnection[] eachConnection = {RoomConnection.leftTop, RoomConnection.rightTop, RoomConnection.leftBottom, RoomConnection.rightBottom};
+    private static readonly RoomConnection[] eachConnection = {RoomConnection.leftTop, RoomConnection.rightTop, RoomConnection.leftBottom, RoomConnection.rightBottom};
     public List<RoomConnection> connections = new List<RoomConnection>();
     public CircleCollider2D leftTopAnchorPoint, rightTopAnchorPoint, leftBottomAnchorPoint, rightBottomAnchorPoint;
     public BoxCollider2D leftTopArea, rightTopArea, leftBottomArea, rightBottomArea;
@@ -61,10 +61,10 @@ public class RoomInstantiator : MonoBehaviour
             Collider2D[] results = new Collider2D[1];
             ContactFilter2D filter = new ContactFilter2D();
             filter.SetLayerMask(LayerMask.GetMask("AnchorPoint"));
-            var anchor = getAnchorPoint(c);
+            CircleCollider2D anchor = getAnchorPoint(c);
             anchor.Overlap(filter, results);
             if(results[0]!=null && results[0]!=anchor){
-                var other = results[0].GetComponent<AnchorPoint>();
+                AnchorPoint other = results[0].GetComponent<AnchorPoint>();
                 ConnectTo(other.room, other.roomPosition, c);
             }
         }
@@ -81,11 +81,11 @@ public class RoomInstantiator : MonoBehaviour
     }
 
     private void clearTiles(RoomConnection area) {
-        var bounds = getEntranceArea(area).bounds;
+        Bounds bounds = getEntranceArea(area).bounds;
         var topLeftBox = new Vector3(bounds.center.x - bounds.extents.x, bounds.center.y - bounds.extents.y, 0);
         var botRightBox = new Vector3(bounds.center.x + bounds.extents.x, bounds.center.y + bounds.extents.y, 0);
-        var topLeftTiles = this.geometry.WorldToCell(topLeftBox);
-        var botRightTiles = this.geometry.WorldToCell(botRightBox);
+        Vector3Int topLeftTiles = this.geometry.WorldToCell(topLeftBox);
+        Vector3Int botRightTiles = this.geometry.WorldToCell(botRightBox);
         for(int y = topLeftTiles.y; y <=botRightTiles.y; y++)
             for(int x = topLeftTiles.x; x <= botRightTiles.x; x++)
                 geometry.SetTile(new Vector3Int(x, y, 0), null);

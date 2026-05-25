@@ -16,7 +16,7 @@ public class Player : MonoBehaviour
     private float slopeDownAngle;
     private float slopeSideAngle;
 
-    [SerializeField] private float maxSlopeAngle;
+    [SerializeField] private readonly float maxSlopeAngle;
     private Vector2 slopeNormalPerp;
 
     [HideInInspector] public bool isSwinging = false;
@@ -119,13 +119,13 @@ public class Player : MonoBehaviour
             newvelocity *= .9975f; // friction with air
             if (x != 0)
             {
-                var playerToHookDirection = (ropeHook - (Vector2)transform.position).normalized;
+                Vector2 playerToHookDirection = (ropeHook - (Vector2)transform.position).normalized;
 
                 Vector2 perpendicularDirection;
                 if (x < 0) perpendicularDirection = new Vector2(-playerToHookDirection.y, playerToHookDirection.x);
                 else perpendicularDirection = new Vector2(playerToHookDirection.y, -playerToHookDirection.x);
 
-                var force = perpendicularDirection * swingForce;
+                Vector2 force = perpendicularDirection * swingForce;
                 rb.AddForce(force, ForceMode2D.Force);
 
                 if (isGrounded) moveWithSlopeCheck(x);
@@ -205,7 +205,7 @@ public class Player : MonoBehaviour
         }
         else
         {
-            var gravityDirection = Vector2.Perpendicular(slopeNormalPerp).normalized;
+            Vector2 gravityDirection = Vector2.Perpendicular(slopeNormalPerp).normalized;
             rb.AddForce(gravityDirection * Physics.gravity.magnitude * rb.mass, ForceMode2D.Force);
             Debug.DrawRay(this.isGroundedChecker.position, gravityDirection * Physics.gravity.magnitude * rb.mass, Color.green);
         }
